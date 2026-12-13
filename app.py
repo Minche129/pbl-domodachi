@@ -65,9 +65,13 @@ def choice(label, options, default):
 
 
 def number(label, key, default, step=1, fmt=None):
-    """RANGES의 범위로 숫자 입력칸 만들기"""
+    """숫자 입력칸 만들기 (허용 범위는 칸 이름 옆에 표시)
+
+    min_value/max_value를 넣으면 범위 밖 숫자가 앱에 전달되지 않고
+    직전 값으로 계산되므로, 범위는 아래 안전장치 ③에서 직접 검사한다.
+    """
     lo, hi = RANGES[key]
-    return st.number_input(label, min_value=lo, max_value=hi, value=default,
+    return st.number_input(f"{label} · {lo} ~ {hi}", value=default,
                            step=step, format=fmt)
 
 
@@ -109,13 +113,15 @@ if not run:
     st.info("왼쪽에 검사 수치를 넣고 [위험도 계산]을 누르세요.")
     st.stop()
 
-# 안전장치 ③: 예측 전에 입력값을 한 번 더 확인
+# 안전장치 ③: 범위를 벗어나면 예측하지 않고 멈춤
+oldpeak = round(oldpeak, 1)    # 화면에 보이는 소수 첫째 자리와 똑같이 맞춤
 numbers = {"나이": age, "안정 시 혈압": trestbps, "콜레스테롤": chol,
            "최대 심박수": thalach, "ST 하강": oldpeak}
 choices = [(sex, SEX), (cp, CP), (fbs, FBS), (restecg, RESTECG),
            (exang, EXANG), (slope, SLOPE), (ca, CA), (thal, THAL)]
 
-bad = [k for k, v in numbers.items() if not RANGES[k][0] <= v <= RANGES[k][1]]
+bad = [f"{k} {v} (허용 범위 {RANGES[k][0]} ~ {RANGES[k][1]})"
+       for k, v in numbers.items() if not RANGES[k][0] <= v <= RANGES[k][1]]
 bad += [f"선택 항목 값 {v}" for v, opts in choices if v not in opts]
 if bad:
     st.error(f"입력값을 다시 확인하세요: {', '.join(bad)}")
