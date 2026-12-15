@@ -195,7 +195,7 @@ def show_xray():
         return
 
     col1, col2 = st.columns([1, 2])
-    col1.image(img, caption="올린 사진", width=260)
+    col1.image(img, caption="올린 사진", width="stretch")   # 칸 너비에 맞춤
     with col2:
         problem = xray_problem(img)          # 안전장치 ③
         if problem:
